@@ -1,0 +1,5 @@
+{
+  "name": "每日设备巡检系统",
+  "description": "包含用户与管理员登录的每日设备巡检系统，支持巡检项确认、记录巡检人及备注信息。",
+  "requestFramePermissions": []
+}
