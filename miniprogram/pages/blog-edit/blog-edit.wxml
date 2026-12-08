@@ -1,0 +1,54 @@
+<view class="edit-page">
+  <view class="edit-form">
+    <view class="form-field">
+      <text class="form-label">标题</text>
+      <input class="form-input" value="{{title}}" bindinput="onTitleInput" placeholder="请输入标题（不超过200字）" placeholder-class="input-placeholder" maxlength="200" />
+    </view>
+
+    <view class="form-field">
+      <text class="form-label">摘要</text>
+      <input class="form-input" value="{{summary}}" bindinput="onSummaryInput" placeholder="一句话摘要（选填）" placeholder-class="input-placeholder" />
+    </view>
+
+    <view class="form-field">
+      <text class="form-label">封面图</text>
+      <view class="cover-picker">
+        <view wx:if="{{coverUrl}}" class="cover-preview" bindtap="chooseCoverImage">
+          <image class="cover-img" src="{{coverUrl}}" mode="aspectFill" />
+          <view class="cover-mask">
+            <text>更换</text>
+          </view>
+        </view>
+        <view wx:else class="cover-placeholder" bindtap="chooseCoverImage">
+          <text class="cover-plus">+</text>
+          <text class="cover-tip">添加封面图</text>
+        </view>
+        <view wx:if="{{coverUrl}}" class="cover-remove" bindtap="removeCover">移除</view>
+      </view>
+    </view>
+
+    <view class="form-field">
+      <text class="form-label">正文</text>
+      <!-- 工具栏 -->
+      <view class="editor-toolbar">
+        <view class="toolbar-btn" bindtap="insertImage">
+          <view class="toolbar-icon"></view>
+          <text class="toolbar-text">插入图片</text>
+        </view>
+      </view>
+      <!-- 富文本编辑器 -->
+      <editor
+        id="editor"
+        class="form-editor"
+        placeholder="请输入公告正文..."
+        read-only="{{false}}"
+        bindready="onEditorReady"
+        bindinput="onEditorInput"
+      ></editor>
+    </view>
+  </view>
+
+  <view class="submit-bar">
+    <view class="submit-btn {{canSubmit ? '' : 'submit-btn--disabled'}}" bindtap="handleSubmit">{{editId ? '保存修改' : '发布公告'}}</view>
+  </view>
+</view>

@@ -1,0 +1,186 @@
+<view class="items-page">
+  <!-- 卫星选择 -->
+  <scroll-view class="sat-tabs" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+    <view
+      wx:for="{{satellites}}"
+      wx:key="*this"
+      class="sat-tab {{activeSatellite === item ? 'sat-tab--active' : ''}}"
+      bindtap="switchSatellite"
+      data-sat="{{item}}"
+    >{{item}}</view>
+  </scroll-view>
+
+  <!-- 添加按钮 -->
+  <view class="add-btn-row">
+    <view class="add-btn" bindtap="openAddDialog">
+      <text class="add-btn-icon"></text>
+      <text>添加巡检项</text>
+    </view>
+  </view>
+
+  <!-- 巡检项列表（按分类分组） -->
+  <view wx:if="{{!loading && groupedItems.length}}" class="category-list">
+    <view wx:for="{{groupedItems}}" wx:for-item="group" wx:key="category" class="category-group">
+      <view class="category-header">
+        <text class="category-title">{{group.category}}</text>
+        <text class="category-count">{{group.items.length}} 项</text>
+        <view class="category-actions">
+          <view class="cat-action" bindtap="openRenameDialog" data-cat="{{group.category}}">
+            <text>重命名</text>
+          </view>
+          <view
+            class="cat-action cat-action--move {{group.isFirst ? 'cat-action--disabled' : ''}}"
+            bindtap="moveCategory"
+            data-cat="{{group.category}}"
+            data-delta="{{-1}}"
+            hover-class="hv-bg"
+            hover-start-time="0"
+            hover-stay-time="80"
+          >
+            <text>↑</text>
+          </view>
+          <view
+            class="cat-action cat-action--move {{group.isLast ? 'cat-action--disabled' : ''}}"
+            bindtap="moveCategory"
+            data-cat="{{group.category}}"
+            data-delta="{{1}}"
+            hover-class="hv-bg"
+            hover-start-time="0"
+            hover-stay-time="80"
+          >
+            <text>↓</text>
+          </view>
+        </view>
+      </view>
+      <view class="item-cards">
+        <view wx:for="{{group.items}}" wx:for-item="item" wx:key="id" class="item-card">
+          <view class="item-card-main">
+            <text class="item-name">{{item.name}}</text>
+            <text class="type-tag type-tag--{{item.inputType || 'select'}}">{{item.inputType === 'text' ? '文本' : (item.inputType === 'ab' ? 'A/B' : '选择')}}</text>
+          </view>
+          <view class="item-card-actions">
+            <view class="action-row">
+              <view
+                class="item-action item-action--move {{item.isFirstInCategory ? 'item-action--disabled' : ''}}"
+                bindtap="moveItem"
+                data-id="{{item.id}}"
+                data-delta="{{-1}}"
+                hover-class="hv-bg"
+                hover-start-time="0"
+                hover-stay-time="80"
+              >
+                <text>↑</text>
+              </view>
+              <view
+                class="item-action item-action--move {{item.isLastInCategory ? 'item-action--disabled' : ''}}"
+                bindtap="moveItem"
+                data-id="{{item.id}}"
+                data-delta="{{1}}"
+                hover-class="hv-bg"
+                hover-start-time="0"
+                hover-stay-time="80"
+              >
+                <text>↓</text>
+              </view>
+            </view>
+            <view class="action-row">
+              <view class="item-action item-action--edit" bindtap="openEditDialog" data-id="{{item.id}}" hover-class="hv-bg-blue" hover-start-time="0" hover-stay-time="80">
+                <text>编辑</text>
+              </view>
+              <view class="item-action item-action--delete" bindtap="deleteItem" data-id="{{item.id}}" hover-class="hv-bg-red" hover-start-time="0" hover-stay-time="80">
+                <text>删除</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!loading && !groupedItems.length}}" class="empty-state">
+    <text>该卫星暂无巡检项</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-state">
+    <text>加载中...</text>
+  </view>
+
+  <!-- 添加/编辑弹窗 -->
+  <view wx:if="{{dialogVisible}}" class="dialog-mask" bindtap="closeDialog">
+    <view class="dialog" catchtap="noop">
+      <view class="dialog-header">
+        <text class="dialog-title">{{editId ? '编辑巡检项' : '添加巡检项'}}</text>
+        <text class="dialog-close" bindtap="closeDialog">x</text>
+      </view>
+      <view class="dialog-body">
+        <view class="dialog-field">
+          <text class="dialog-label">所属卫星</text>
+          <view class="seg-control">
+            <view
+              wx:for="{{satellites}}"
+              wx:key="*this"
+              class="seg-item {{formSatellite === item ? 'seg-item--active' : ''}}"
+              bindtap="onSatelliteChange"
+              data-sat="{{item}}"
+              hover-class="hv-bg"
+              hover-start-time="0"
+              hover-stay-time="80"
+            >{{item}}</view>
+          </view>
+        </view>
+        <view class="dialog-field">
+          <text class="dialog-label">分类</text>
+          <input class="dialog-input" value="{{formCategory}}" bindinput="onCategoryInput" placeholder="输入或选择分类" placeholder-class="input-placeholder" />
+          <view wx:if="{{availableCategories.length}}" class="cat-suggestions">
+            <view
+              wx:for="{{availableCategories}}"
+              wx:key="*this"
+              class="cat-pill"
+              bindtap="pickCategory"
+              data-cat="{{item}}"
+              hover-class="hv-bg-blue"
+              hover-start-time="0"
+              hover-stay-time="80"
+            >{{item}}</view>
+          </view>
+        </view>
+        <view class="dialog-field">
+          <text class="dialog-label">巡检项名称</text>
+          <input class="dialog-input" value="{{formName}}" bindinput="onNameInput" placeholder="请输入巡检项名称" placeholder-class="input-placeholder" />
+        </view>
+        <view class="dialog-field">
+          <text class="dialog-label">输入类型</text>
+          <view class="seg-control">
+            <view class="seg-item {{formInputType === 'select' ? 'seg-item--active' : ''}}" bindtap="onInputTypeChange" data-type="select" hover-class="hv-bg" hover-start-time="0" hover-stay-time="80">选择（正常/异常）</view>
+            <view class="seg-item {{formInputType === 'text' ? 'seg-item--active' : ''}}" bindtap="onInputTypeChange" data-type="text" hover-class="hv-bg" hover-start-time="0" hover-stay-time="80">文本输入</view>
+            <view class="seg-item {{formInputType === 'ab' ? 'seg-item--active' : ''}}" bindtap="onInputTypeChange" data-type="ab" hover-class="hv-bg" hover-start-time="0" hover-stay-time="80">A/B 切换</view>
+          </view>
+        </view>
+      </view>
+      <view class="dialog-footer">
+        <view class="dialog-btn dialog-btn--cancel" bindtap="closeDialog" hover-class="hv-bg" hover-start-time="0" hover-stay-time="80">取消</view>
+        <view class="dialog-btn dialog-btn--confirm" bindtap="saveItem" hover-class="hv-bg-blue" hover-start-time="0" hover-stay-time="80">确定</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分类重命名弹窗 -->
+  <view wx:if="{{catDialogVisible}}" class="dialog-mask" bindtap="closeCatDialog">
+    <view class="dialog" catchtap="noop">
+      <view class="dialog-header">
+        <text class="dialog-title">重命名分类</text>
+        <text class="dialog-close" bindtap="closeCatDialog">x</text>
+      </view>
+      <view class="dialog-body">
+        <view class="dialog-field">
+          <text class="dialog-label">分类名称</text>
+          <input class="dialog-input" value="{{formCategoryName}}" bindinput="onCategoryNameInput" placeholder="请输入新的分类名称" placeholder-class="input-placeholder" />
+        </view>
+      </view>
+      <view class="dialog-footer">
+        <view class="dialog-btn dialog-btn--cancel" bindtap="closeCatDialog">取消</view>
+        <view class="dialog-btn dialog-btn--confirm" bindtap="saveCategoryName">确定</view>
+      </view>
+    </view>
+  </view>
+</view>

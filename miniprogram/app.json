@@ -1,0 +1,49 @@
+{
+  "pages": [
+    "pages/inspection/inspection",
+    "pages/blog/blog",
+    "pages/profile/profile",
+    "pages/login/login",
+    "pages/blog-detail/blog-detail",
+    "pages/users/users",
+    "pages/items/items",
+    "pages/blog-edit/blog-edit"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#0B1B33",
+    "navigationBarTitleText": "设备巡检",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F4F6FA",
+    "backgroundColorTop": "#0B1B33",
+    "backgroundColorBottom": "#F4F6FA"
+  },
+  "tabBar": {
+    "color": "#8A94A6",
+    "selectedColor": "#1D4ED8",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/inspection/inspection",
+        "text": "巡检",
+        "iconPath": "images/inspection.png",
+        "selectedIconPath": "images/inspection-active.png"
+      },
+      {
+        "pagePath": "pages/blog/blog",
+        "text": "公告",
+        "iconPath": "images/blog.png",
+        "selectedIconPath": "images/blog-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "images/profile.png",
+        "selectedIconPath": "images/profile-active.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents"
+}

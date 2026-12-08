@@ -1,0 +1,287 @@
+/* ============================================================
+   我的 —— 操作员身份牌
+   深底身份卡 + 竖线纹理；管理入口图标全部用 CSS 几何绘制（无 emoji）
+   ============================================================ */
+.profile-page {
+  min-height: 100vh;
+  padding: 24rpx 24rpx 56rpx;
+}
+
+/* ===== 身份牌 ===== */
+.profile-header {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 40rpx 32rpx;
+  margin-bottom: 28rpx;
+  border-radius: 26rpx;
+  background:
+    radial-gradient(120% 90% at 88% 0%, rgba(6, 182, 212, .28) 0%, rgba(6, 182, 212, 0) 58%),
+    linear-gradient(140deg, #0B1B33 0%, #14243C 55%, #173A6B 100%);
+  box-shadow: 0 14rpx 34rpx rgba(11, 27, 51, .22);
+}
+
+/* 竖向刻度纹理 */
+.profile-header::after {
+  content: "";
+  position: absolute;
+  right: -40rpx;
+  top: -40rpx;
+  bottom: -40rpx;
+  width: 320rpx;
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, .06) 2rpx, transparent 2rpx);
+  background-size: 24rpx 100%;
+  transform: skewX(-14deg);
+  pointer-events: none;
+}
+
+/* 头像 + 外圈 */
+.avatar-ring {
+  position: relative;
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid rgba(103, 232, 249, .45);
+}
+
+.avatar-ring::after {
+  content: "";
+  position: absolute;
+  left: -12rpx;
+  top: -12rpx;
+  right: -12rpx;
+  bottom: -12rpx;
+  border-radius: 50%;
+  border: 2rpx solid rgba(255, 255, 255, .14);
+}
+
+.avatar {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .08));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.profile-info {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  min-width: 0;
+}
+
+.profile-kicker {
+  font-size: 19rpx;
+  font-weight: 700;
+  letter-spacing: .24em;
+  color: rgba(103, 232, 249, .9);
+}
+
+.profile-name {
+  color: #fff;
+  font-size: 38rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  align-self: flex-start;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, .12);
+  border: 2rpx solid rgba(255, 255, 255, .16);
+}
+
+.role-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #4ADE80;
+  box-shadow: 0 0 0 4rpx rgba(74, 222, 128, .22);
+}
+
+.role-text {
+  color: rgba(255, 255, 255, .92);
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+/* ===== 分组标题 ===== */
+.section-kicker {
+  display: block;
+  font-size: 20rpx;
+  font-weight: 700;
+  letter-spacing: .2em;
+  color: var(--muted);
+  margin: 8rpx 0 16rpx 8rpx;
+}
+
+/* ===== 信息列表 ===== */
+.info-section {
+  background: #fff;
+  border: 2rpx solid var(--line);
+  border-radius: 22rpx;
+  padding: 4rpx 28rpx;
+  margin-bottom: 32rpx;
+  box-shadow: var(--shadow-sm);
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24rpx;
+  padding: 28rpx 0;
+  border-bottom: 2rpx solid #F1F5F9;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  font-size: 27rpx;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.info-value {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== 管理入口 ===== */
+.admin-section {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  background: #fff;
+  border: 2rpx solid var(--line);
+  border-radius: 22rpx;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: var(--shadow-sm);
+  transition: transform .18s ease;
+}
+
+.admin-section:active {
+  transform: scale(.99);
+}
+
+/* 图标底座 */
+.admin-icon {
+  position: relative;
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 16rpx;
+  background: #EFF6FF;
+  border: 2rpx solid #DBEAFE;
+  flex-shrink: 0;
+}
+
+/* 列表图标：三条横线 */
+.admin-icon--list::before,
+.admin-icon--list::after {
+  content: "";
+  position: absolute;
+  left: 16rpx;
+  width: 28rpx;
+  height: 4rpx;
+  border-radius: 2rpx;
+  background: var(--primary);
+}
+
+.admin-icon--list::before {
+  top: 18rpx;
+  box-shadow: 0 10rpx 0 var(--primary);
+}
+
+.admin-icon--list::after {
+  top: 38rpx;
+}
+
+/* 齿轮图标：外环 + 轴心 */
+.admin-icon--gear::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26rpx;
+  height: 26rpx;
+  margin: -13rpx 0 0 -13rpx;
+  border: 4rpx solid var(--primary);
+  border-radius: 50%;
+}
+
+.admin-icon--gear::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10rpx;
+  height: 10rpx;
+  margin: -5rpx 0 0 -5rpx;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.admin-label {
+  flex: 1;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* CSS 绘制的右箭头 */
+.admin-arrow {
+  width: 16rpx;
+  height: 16rpx;
+  border-top: 4rpx solid #CBD5E1;
+  border-right: 4rpx solid #CBD5E1;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+/* ===== 退出按钮 ===== */
+.logout-btn {
+  /* 用 flex 居中，避免 line-height 撑高导致中文视觉重心偏下 */
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  height: 92rpx;
+  padding: 0 !important;
+  line-height: 1 !important;
+  border-radius: 18rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-top: 20rpx;
+  background: #FEF2F2 !important;
+  color: var(--err) !important;
+  border: 2rpx solid #FECACA !important;
+  box-shadow: none !important;
+}
+
+.logout-btn::after {
+  border: none !important;
+}

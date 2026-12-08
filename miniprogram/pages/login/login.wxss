@@ -1,0 +1,203 @@
+/* ============================================================
+   登录页 —— 测控台待机屏
+   全幅深底 + 透视轨道网格 + 地平线光环，表单为浮起卡片
+   ============================================================ */
+.login-page {
+  min-height: 100vh;
+}
+
+.login-bg {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 36rpx;
+  padding-top: 120rpx;
+  padding-bottom: 64rpx;
+  background:
+    radial-gradient(130% 60% at 82% 2%, rgba(6, 182, 212, .26) 0%, rgba(6, 182, 212, 0) 62%),
+    linear-gradient(168deg, #0B1B33 0%, #10294D 40%, #14417F 74%, #1D4ED8 100%);
+}
+
+/* 装饰层：position:fixed 不参与布局，避免影响小屏滚动 */
+.login-deco {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 76vh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 透视轨道网格 */
+.login-deco::before {
+  content: "";
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  top: 0;
+  height: 62%;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .07) 1rpx, transparent 1rpx),
+    linear-gradient(90deg, rgba(255, 255, 255, .07) 1rpx, transparent 1rpx);
+  background-size: 76rpx 76rpx;
+  transform: perspective(640rpx) rotateX(58deg);
+  transform-origin: top center;
+}
+
+/* 地平线光环 */
+.login-deco::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 34vh;
+  width: 760rpx;
+  height: 760rpx;
+  margin-left: -380rpx;
+  border-radius: 50%;
+  border: 2rpx solid rgba(6, 182, 212, .22);
+  box-shadow:
+    0 0 0 90rpx rgba(6, 182, 212, .06),
+    inset 0 0 120rpx rgba(6, 182, 212, .10);
+}
+
+/* ===== 品牌区（左对齐，打破居中） ===== */
+.login-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 48rpx;
+}
+
+.login-kicker {
+  font-size: 20rpx;
+  font-weight: 700;
+  letter-spacing: .28em;
+  color: rgba(103, 232, 249, .85);
+  margin-bottom: 20rpx;
+}
+
+.brand-mark {
+  position: relative;
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .05));
+  border: 2rpx solid rgba(255, 255, 255, .3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 44rpx;
+  font-weight: 700;
+  margin-bottom: 28rpx;
+}
+
+/* 外圈轨道环 */
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  left: -14rpx;
+  top: -14rpx;
+  right: -14rpx;
+  bottom: -14rpx;
+  border-radius: 38rpx;
+  border: 2rpx solid rgba(255, 255, 255, .16);
+}
+
+.login-title {
+  color: #fff;
+  font-size: 46rpx;
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1.25;
+  margin-bottom: 14rpx;
+}
+
+.login-subtitle {
+  color: rgba(255, 255, 255, .6);
+  font-size: 26rpx;
+}
+
+/* ===== 表单卡片（紧跟品牌区，不再贴底） ===== */
+.login-form {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  background: #fff;
+  border-radius: 28rpx;
+  padding: 44rpx 36rpx 48rpx;
+  box-shadow: 0 24rpx 60rpx rgba(4, 12, 28, .34);
+}
+
+.form-item {
+  margin-bottom: 26rpx;
+}
+
+.form-label {
+  display: block;
+  font-size: 20rpx;
+  font-weight: 700;
+  letter-spacing: .16em;
+  color: var(--muted);
+  margin-bottom: 12rpx;
+}
+
+.form-input {
+  height: 92rpx;
+  border: 2rpx solid var(--line);
+  border-radius: 16rpx;
+  padding: 0 24rpx;
+  font-size: 30rpx;
+  background: #F8FAFC;
+  transition: border-color .18s ease, background .18s ease;
+}
+
+.form-placeholder {
+  color: #B9C4D4;
+}
+
+.login-btn {
+  /* 用 flex 居中，避免 line-height 撑高导致中文视觉重心偏下 */
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  height: 96rpx;
+  padding: 0 !important;
+  line-height: 1 !important;
+  border: none !important;
+  border-radius: 18rpx;
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: .08em;
+  margin-top: 18rpx;
+  background: var(--grad-brand) !important;
+  box-shadow: 0 12rpx 26rpx rgba(29, 78, 216, .32) !important;
+  transition: transform .18s ease;
+}
+
+.login-btn::after {
+  border: none !important;
+}
+
+.login-btn--register {
+  background: linear-gradient(120deg, #0E7490 0%, #06B6D4 100%) !important;
+  box-shadow: 0 12rpx 26rpx rgba(6, 182, 212, .3) !important;
+}
+
+.auth-switch {
+  text-align: center;
+  margin-top: 32rpx;
+  font-size: 28rpx;
+  color: var(--muted);
+}
+
+.auth-switch text {
+  color: var(--primary);
+  font-weight: 600;
+}

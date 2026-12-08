@@ -1,0 +1,34 @@
+<view class="detail-page">
+  <view wx:if="{{post}}">
+    <text class="detail-title">{{post.title}}</text>
+    <view class="detail-meta">
+      <text class="detail-author">{{post.author}}</text>
+      <text class="detail-date">{{post.publishedAtText}}</text>
+    </view>
+    <image
+      wx:if="{{post.coverImageUrl}}"
+      class="detail-cover"
+      src="{{post.coverImageUrl}}"
+      mode="widthFix"
+    />
+    <rich-text class="detail-content" nodes="{{post.contentHtml}}"></rich-text>
+
+    <!-- 编辑/删除按钮 -->
+    <view wx:if="{{canEdit}}" class="detail-actions">
+      <view class="detail-action detail-action--edit" bindtap="goEdit">
+        <text>编辑</text>
+      </view>
+      <view class="detail-action detail-action--delete" bindtap="deletePost">
+        <text>删除</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!post && !loading}}" class="empty-state">
+    <text>文章不存在或已删除</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-state">
+    <text>加载中...</text>
+  </view>
+</view>

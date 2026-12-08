@@ -1,0 +1,237 @@
+<view class="inspection-page">
+  <!-- 固定头部：日期 + 卫星 + 分类，不随列表滚动 -->
+  <view class="sticky-header">
+    <!-- 日期栏：左侧读数，右侧控制，非居中 -->
+    <view class="date-bar">
+      <view class="date-readout">
+        <text class="date-kicker">巡检日期 / OBS DATE</text>
+        <picker mode="date" value="{{currentDate}}" bindchange="onDateChange">
+          <view class="date-display" hover-class="hv-bg" hover-start-time="0" hover-stay-time="80">
+            <text class="date-text num">{{displayDate}}</text>
+            <text class="date-weekday">{{weekdayText}}</text>
+          </view>
+        </picker>
+      </view>
+      <view class="date-controls">
+        <view class="date-arrow" bindtap="prevDay" hover-class="hv-bg" hover-start-time="0" hover-stay-time="80">
+          <text class="arrow-icon">‹</text>
+        </view>
+        <view class="today-btn" bindtap="goToday" hover-class="hv-bg-blue" hover-start-time="0" hover-stay-time="80">
+          <text>今天</text>
+        </view>
+        <view class="date-arrow" bindtap="nextDay" hover-class="hv-bg" hover-start-time="0" hover-stay-time="80">
+          <text class="arrow-icon">›</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 卫星通道选择 -->
+    <scroll-view class="sat-tabs" scroll-x="{{true}}" show-scrollbar="{{false}}">
+      <view
+        wx:for="{{satellites}}"
+        wx:key="*this"
+        class="sat-tab {{activeSatellite === item ? 'sat-tab--active' : ''}}"
+        bindtap="switchSatellite"
+        data-sat="{{item}}"
+        hover-class="hv-bg-blue"
+        hover-stay-time="80"
+        hover-start-time="0"
+      >
+        <text>{{item}}</text>
+        <text wx:if="{{satBadges[item] && satBadges[item].abnormalCount > 0}}" class="sat-badge sat-badge--alert num">{{satBadges[item].abnormalCount}}</text>
+        <view wx:elif="{{satBadges[item] && satBadges[item].isAllDone}}" class="sat-badge sat-badge--done"></view>
+      </view>
+    </scroll-view>
+
+    <!-- 分类导航 -->
+    <scroll-view wx:if="{{categories.length}}" class="cat-nav" scroll-x="{{true}}" show-scrollbar="{{false}}">
+      <view
+        class="cat-item {{activeCategory === '__all__' ? 'cat-item--active' : ''}}"
+        bindtap="selectCategory"
+        data-cat="__all__"
+        hover-class="hv-bg"
+        hover-stay-time="80"
+        hover-start-time="0"
+      >
+        <text class="cat-label">全部</text>
+        <text class="cat-count num">{{totalCount}}</text>
+      </view>
+      <view
+        wx:for="{{categories}}"
+        wx:key="name"
+        class="cat-item {{activeCategory === item.name ? 'cat-item--active' : ''}}"
+        bindtap="selectCategory"
+        data-cat="{{item.name}}"
+        hover-class="hv-bg"
+        hover-stay-time="80"
+        hover-start-time="0"
+      >
+        <text class="cat-label">{{item.name}}</text>
+        <text class="cat-count num">{{item.count}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 巡检进度概览 & 状态快捷筛选 -->
+  <view wx:if="{{!loading && summary.total > 0}}" class="progress-panel">
+    <view class="progress-slots">
+      <view
+        wx:for="{{summary.slots}}"
+        wx:key="key"
+        class="progress-slot {{item.abnormal > 0 ? 'progress-slot--alert' : (item.isComplete ? 'progress-slot--done' : '')}}"
+      >
+        <view class="progress-slot-head">
+          <text class="progress-slot-label num">{{item.shortLabel}}</text>
+          <text class="progress-slot-ratio num">{{item.filled}}/{{item.total}}</text>
+        </view>
+        <view class="progress-track">
+          <view class="progress-fill" style="width: {{item.percent}}%;"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="status-filter-row">
+      <view
+        class="status-pill {{statusFilter === 'all' ? 'status-pill--active' : ''}}"
+        bindtap="selectStatusFilter"
+        data-filter="all"
+      >
+        <text>全部</text>
+        <text class="status-pill-count num">{{summary.total}}</text>
+      </view>
+      <view
+        class="status-pill status-pill--todo {{statusFilter === 'incomplete' ? 'status-pill--active' : ''}}"
+        bindtap="selectStatusFilter"
+        data-filter="incomplete"
+      >
+        <text>未填完</text>
+        <text class="status-pill-count num">{{summary.incompleteCount}}</text>
+      </view>
+      <view
+        class="status-pill status-pill--alert {{statusFilter === 'abnormal' ? 'status-pill--active' : ''}}"
+        bindtap="selectStatusFilter"
+        data-filter="abnormal"
+      >
+        <text>异常项</text>
+        <text class="status-pill-count num">{{summary.abnormalCount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 巡检记录列表 -->
+  <view wx:if="{{!loading && visibleRecords.length}}" class="record-list">
+    <view wx:for="{{visibleRecords}}" wx:key="id" class="record-card">
+      <!-- 状态色轨：异常红 / 已填绿 / 未填灰 -->
+      <view class="record-rail {{
+        item.status_00 === 'abnormal' || item.status_08 === 'abnormal' || item.status_16 === 'abnormal'
+          ? 'record-rail--alert'
+          : (item.status_00 && item.status_08 && item.status_16 ? 'record-rail--done' : 'record-rail--todo')
+      }}"></view>
+
+      <view class="record-body">
+        <view class="record-header">
+          <text class="record-category">{{item.category}}</text>
+          <text class="record-name">{{item.itemName}}</text>
+        </view>
+
+        <!-- 三个时段 -->
+        <view class="time-slots">
+          <view
+            class="time-slot"
+            wx:for="{{timeSlots}}"
+            wx:for-item="slot"
+            wx:for-index="slotIdx"
+            wx:key="key"
+          >
+            <view class="slot-head">
+              <text class="time-label">{{slot.label}}</text>
+              <text wx:if="{{item[slot.inspectorKey]}}" class="inspector-text">{{item[slot.inspectorKey]}}</text>
+            </view>
+
+            <!-- 文本输入型 -->
+            <block wx:if="{{item.inputType === 'text'}}">
+              <input
+                class="text-input"
+                placeholder="输入数值..."
+                placeholder-class="input-placeholder"
+                value="{{item[slot.statusKey]}}"
+                data-id="{{item.id}}"
+                data-key="{{slot.statusKey}}"
+                bindblur="onTextInput"
+              />
+            </block>
+
+            <!-- A/B 切换型 -->
+            <block wx:elif="{{item.inputType === 'ab'}}">
+              <view class="status-btns">
+                <view
+                  class="status-btn status-btn--ab {{item[slot.statusKey] === 'A' ? 'is-selected' : ''}}"
+                  data-id="{{item.id}}"
+                  data-slot="{{slot.key}}"
+                  data-value="A"
+                  bindtap="onStatusTap"
+                  hover-class="hv-scale"
+                  hover-start-time="0"
+                >A</view>
+                <view
+                  class="status-btn status-btn--ab {{item[slot.statusKey] === 'B' ? 'is-selected' : ''}}"
+                  data-id="{{item.id}}"
+                  data-slot="{{slot.key}}"
+                  data-value="B"
+                  bindtap="onStatusTap"
+                  hover-class="hv-scale"
+                  hover-start-time="0"
+                >B</view>
+              </view>
+            </block>
+
+            <!-- 选择型：正常 / 异常 -->
+            <block wx:else>
+              <view class="status-btns">
+                <view
+                  class="status-btn status-btn--normal {{item[slot.statusKey] === 'normal' ? 'is-selected' : ''}}"
+                  data-id="{{item.id}}"
+                  data-slot="{{slot.key}}"
+                  data-value="normal"
+                  bindtap="onStatusTap"
+                  hover-class="hv-scale"
+                  hover-start-time="0"
+                >正常</view>
+                <view
+                  class="status-btn status-btn--abnormal {{item[slot.statusKey] === 'abnormal' ? 'is-selected' : ''}}"
+                  data-id="{{item.id}}"
+                  data-slot="{{slot.key}}"
+                  data-value="abnormal"
+                  bindtap="onStatusTap"
+                  hover-class="hv-scale"
+                  hover-start-time="0"
+                >异常</view>
+              </view>
+            </block>
+          </view>
+        </view>
+
+        <!-- 备注 -->
+        <view class="remarks-row">
+          <text class="remarks-label">备注</text>
+          <input
+            class="remarks-input"
+            placeholder="点击输入备注..."
+            placeholder-class="input-placeholder"
+            value="{{item.remarks}}"
+            data-id="{{item.id}}"
+            bindblur="onRemarksInput"
+          />
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!loading && !visibleRecords.length}}" class="empty-state">
+    <text>{{statusFilter === 'abnormal' ? '当前无异常巡检项' : (statusFilter === 'incomplete' ? '当前全部巡检项已填完' : '该卫星暂无巡检项')}}</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-state">
+    <text>加载中...</text>
+  </view>
+</view>

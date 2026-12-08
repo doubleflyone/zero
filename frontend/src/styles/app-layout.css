@@ -1,0 +1,169 @@
+/* Shared page shell & toolbar layout across management views */
+.content-wrapper {
+  max-width: 1360px;
+  margin: 0 auto;
+  background: transparent;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 78px;
+  padding: 16px 20px;
+  border: 1px solid var(--line, #e5eaf3);
+  border-radius: 16px;
+  background: var(--surface, rgba(255, 255, 255, 0.94));
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.055);
+}
+
+.toolbar h3 {
+  margin: 0;
+  color: #172554;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toolbar-actions .el-button {
+  margin-left: 0;
+}
+
+.toolbar .el-button {
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.toolbar .el-button--primary {
+  box-shadow: 0 5px 12px rgba(37, 99, 235, 0.18);
+}
+
+.satellite-tabs {
+  margin-top: 22px;
+  padding: 0 14px;
+  border: 1px solid var(--line, #e5eaf3);
+  border-radius: 14px;
+  background: var(--surface, rgba(255, 255, 255, 0.94));
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.035);
+}
+
+.satellite-tabs .el-tabs__header {
+  margin: 0;
+}
+
+.satellite-tabs .el-tabs__nav-wrap::after {
+  display: none;
+}
+
+.satellite-tabs .el-tabs__item {
+  height: 52px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.satellite-tabs .el-tabs__item.is-active {
+  color: var(--brand, #2563eb);
+}
+
+.app-container .mobile-card-table {
+  margin-top: 16px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.055);
+}
+
+.app-container .mobile-card-table th.el-table__cell {
+  background: #f4f7fc !important;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.app-container .mobile-card-table td.el-table__cell {
+  padding: 13px 0;
+  border-color: #edf1f7;
+}
+
+.app-container .mobile-card-table .el-table__row:hover > td.el-table__cell {
+  background: #f8fbff !important;
+}
+
+.app-container .el-dialog {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.app-container .el-dialog__header {
+  margin-right: 0;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--line, #e5eaf3);
+  background: #f8fbff;
+}
+
+.app-container .el-dialog__title {
+  color: #172554;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.app-container .el-dialog__body {
+  padding: 24px;
+}
+
+@media (max-width: 768px) {
+  .content-wrapper {
+    max-width: 100%;
+    padding: 0 8px;
+  }
+
+  .toolbar,
+  .satellite-tabs {
+    border-radius: 12px;
+  }
+
+  .toolbar {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 18px 16px 16px;
+  }
+
+  .toolbar h3 {
+    padding-left: 4px;
+    font-size: 18px;
+    letter-spacing: 0.02em;
+  }
+
+  .toolbar > .el-button {
+    width: 250px;
+    justify-self: center;
+    height: 38px;
+    margin: 0;
+    border: 0;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    box-shadow: 0 8px 16px rgba(37, 99, 235, 0.22);
+  }
+
+  .toolbar-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .toolbar .toolbar-actions .el-button {
+    width: 100%;
+    height: 42px;
+    margin: 0;
+  }
+
+  .app-container .el-dialog {
+    width: 92% !important;
+    max-width: 92%;
+  }
+}

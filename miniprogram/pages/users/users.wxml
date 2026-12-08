@@ -1,0 +1,109 @@
+<view class="users-page">
+  <view class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-num">{{users.length}}</text>
+      <text class="stat-label">总用户</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-num stat-num--pending">{{pendingCount}}</text>
+      <text class="stat-label">待审批</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-num">{{adminCount}}</text>
+      <text class="stat-label">管理员</text>
+    </view>
+  </view>
+
+  <view class="add-btn-row">
+    <view class="add-btn" bindtap="openAddDialog" hover-class="hv-bg-blue" hover-start-time="0" hover-stay-time="80">
+      <text class="add-btn-icon"></text>
+      <text>添加用户</text>
+    </view>
+  </view>
+
+  <view wx:if="{{!loading && users.length}}" class="user-list">
+    <view wx:for="{{users}}" wx:key="id" class="user-card">
+      <view class="user-card-top">
+        <view class="user-avatar {{item.role === 'admin' ? 'user-avatar--admin' : ''}}">{{item.initial}}</view>
+        <view class="user-meta">
+          <view class="user-name-row">
+            <text class="user-name">{{item.username}}</text>
+            <text class="role-tag {{item.role === 'admin' ? 'role-tag--admin' : 'role-tag--user'}}">{{item.role === 'admin' ? '管理员' : '操作员'}}</text>
+          </view>
+          <view class="user-sub-row">
+            <text class="status-tag {{item.status === 'active' ? 'status-tag--active' : 'status-tag--pending'}}">{{item.status === 'active' ? '正常' : '待审批'}}</text>
+            <text wx:if="{{item.name}}" class="user-realname">姓名: {{item.name}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="user-card-actions">
+        <block wx:if="{{item.status === 'pending'}}">
+          <view class="action-btn action-btn--approve" bindtap="approveUser" data-id="{{item.id}}" hover-class="hv-bg-blue" hover-start-time="0" hover-stay-time="80">
+            <text>通过</text>
+          </view>
+          <view class="action-btn action-btn--reject" bindtap="rejectUser" data-id="{{item.id}}" hover-class="hv-bg-red" hover-start-time="0" hover-stay-time="80">
+            <text>拒绝</text>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="action-btn action-btn--edit" bindtap="openEditDialog" data-id="{{item.id}}" hover-class="hv-bg-blue" hover-start-time="0" hover-stay-time="80">
+            <text>编辑</text>
+          </view>
+          <view class="action-btn action-btn--delete {{item.id === currentUserId ? 'action-btn--disabled' : ''}}" bindtap="deleteUser" data-id="{{item.id}}" hover-class="hv-bg-red" hover-start-time="0" hover-stay-time="80">
+            <text>删除</text>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!loading && !users.length}}" class="empty-state">
+    <text>暂无用户</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-state">
+    <text>加载中...</text>
+  </view>
+
+  <view wx:if="{{dialogVisible}}" class="dialog-mask" bindtap="closeDialog">
+    <view class="dialog" catchtap="noop">
+      <view class="dialog-header">
+        <text class="dialog-title">{{editId ? '编辑用户' : '添加用户'}}</text>
+        <text class="dialog-close" bindtap="closeDialog">x</text>
+      </view>
+      <view class="dialog-body">
+        <view class="dialog-field">
+          <text class="dialog-label">用户名</text>
+          <input class="dialog-input" value="{{formUsername}}" bindinput="onFormUsernameInput" placeholder="请输入用户名" placeholder-class="input-placeholder" />
+        </view>
+        <view class="dialog-field">
+          <text class="dialog-label">姓名</text>
+          <input class="dialog-input" value="{{formName}}" bindinput="onFormNameInput" placeholder="巡检记录中显示的姓名" placeholder-class="input-placeholder" />
+        </view>
+        <view class="dialog-field">
+          <text class="dialog-label">密码</text>
+          <input class="dialog-input" value="{{formPassword}}" bindinput="onFormPasswordInput" password="{{true}}" placeholder="{{editId ? '不修改请留空' : '请输入密码'}}" placeholder-class="input-placeholder" />
+        </view>
+        <view class="dialog-field">
+          <text class="dialog-label">角色</text>
+          <view class="seg-control">
+            <view class="seg-item {{formRole === 'user' ? 'seg-item--active' : ''}}" bindtap="onRoleChange" data-role="user" hover-class="hv-bg" hover-start-time="0" hover-stay-time="80">操作员</view>
+            <view class="seg-item {{formRole === 'admin' ? 'seg-item--active' : ''}}" bindtap="onRoleChange" data-role="admin" hover-class="hv-bg" hover-start-time="0" hover-stay-time="80">管理员</view>
+          </view>
+        </view>
+        <view class="dialog-field">
+          <text class="dialog-label">状态</text>
+          <view class="seg-control">
+            <view class="seg-item {{formStatus === 'active' ? 'seg-item--active' : ''}}" bindtap="onStatusChange" data-status="active" hover-class="hv-bg" hover-start-time="0" hover-stay-time="80">正常</view>
+            <view class="seg-item {{formStatus === 'pending' ? 'seg-item--active' : ''}}" bindtap="onStatusChange" data-status="pending" hover-class="hv-bg" hover-start-time="0" hover-stay-time="80">待审批</view>
+          </view>
+        </view>
+      </view>
+      <view class="dialog-footer">
+        <view class="dialog-btn dialog-btn--cancel" bindtap="closeDialog" hover-class="hv-bg" hover-start-time="0" hover-stay-time="80">取消</view>
+        <view class="dialog-btn dialog-btn--confirm" bindtap="saveUser" hover-class="hv-bg-blue" hover-start-time="0" hover-stay-time="80">确定</view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,8 +1,21 @@
+# Shared repository build and runtime files
 node_modules/
 build/
 dist/
 coverage/
+target/
+data/
+.idea/
+.vscode/
 .DS_Store
 *.log
+*.class
+.codex-docx-qa/
+
+# Local environment and IDE-specific mini program settings
 .env*
 !.env.example
+miniprogram/project.private.config.json
+
+# TLS certificates and private keys are deployed separately and must never be committed.
+frontend/certs/

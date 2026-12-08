@@ -1,0 +1,773 @@
+/* ============================================================
+   Material Design 3 设计体系 —— 移植自 MUI v6 的令牌层
+   ------------------------------------------------------------
+   MUI（@mui/material）是 React 组件库，无法在原生小程序中运行。
+   本文件落地的不是 React 组件，而是 MUI 所编码的 Material Design
+   规范本身：色彩角色 / 8dp 间距栅格 / elevation / 形状标度 /
+   字体标度 / state layer / 动效，以及等价的 WXSS 组件原语，
+   供全部页面复用。品牌视觉（航天测控仪表盘）保持不变。
+   ============================================================ */
+page {
+  /* ============================================================
+     1. 中性色阶 —— Slate（单一灰度来源，消灭散落的魔法值）
+     ============================================================ */
+  --n-50:  #F8FAFC;
+  --n-100: #F1F5F9;
+  --n-150: #EEF2F8;
+  --n-200: #E2E8F0;
+  --n-300: #CBD5E1;
+  --n-350: #B9C4D4;   /* 占位符专用：介于 300/400 之间 */
+  --n-400: #94A3B8;
+  --n-500: #64748B;
+  --n-600: #475569;
+  --n-700: #334155;
+  --n-800: #1E293B;
+  --n-900: #0F172A;
+
+  /* ============================================================
+     2. 品牌色
+     ============================================================ */
+  --ink: #0B1B33;
+  --ink-2: #14243C;
+  --primary: #1D4ED8;
+  --primary-lt: #3B82F6;
+  --cyan: #06B6D4;
+  --amber: #F59E0B;
+  --ok: #16A34A;
+  --err: #DC2626;
+
+  /* ============================================================
+     3. MD3 色彩角色（Color Roles）
+     用法：容器用 *-container，容器内的文字/图标用 on-*-container，
+     保证对比度由系统保证，而不是每次手调。
+     ============================================================ */
+  --md-primary: var(--primary);
+  --md-on-primary: #FFFFFF;
+  --md-primary-container: #DBEAFE;
+  --md-on-primary-container: #0B3FA8;
+
+  --md-surface: #FFFFFF;
+  --md-surface-container-lowest: #FFFFFF;
+  --md-surface-container-low: var(--n-50);
+  --md-surface-container: var(--n-100);
+  --md-surface-container-high: var(--n-200);
+  --md-on-surface: #0F1B2D;
+  --md-on-surface-variant: var(--n-600);
+  --md-outline: var(--n-300);
+  --md-outline-variant: #E6EAF2;
+
+  --md-error: var(--err);
+  --md-on-error: #FFFFFF;
+  --md-error-container: #FEF2F2;
+  --md-on-error-container: #991B1B;
+
+  --md-success: var(--ok);
+  --md-on-success: #FFFFFF;
+  --md-success-container: #F0FDF4;
+  --md-on-success-container: #14532D;
+
+  --md-warning: var(--amber);
+  --md-on-warning: #FFFFFF;
+  --md-warning-container: #FFFBEB;
+  --md-on-warning-container: #78350F;
+
+  --md-info: #0E7490;
+  --md-info-container: #ECFEFF;
+  --md-on-info-container: #164E63;
+
+  --md-inverse-surface: var(--ink-2);
+  --md-inverse-on-surface: var(--n-150);
+  --md-scrim: rgba(11, 27, 51, .58);
+
+  /* 兼容旧名（历史页面仍在用，勿删） */
+  --bg: #F4F6FA;
+  --surface: #FFFFFF;
+  --text: #0F1B2D;
+  --muted: var(--n-500);
+  --line: var(--md-outline-variant);
+
+  /* ============================================================
+     4. 间距 —— 8dp 栅格（MUI theme.spacing(n) = n × 8px；
+        750rpx 设计画布下 1px = 2rpx）
+     ============================================================ */
+  --sp-0:  0rpx;
+  --sp-1:  8rpx;    /* 4px  */
+  --sp-2:  16rpx;   /* 8px  */
+  --sp-3:  24rpx;   /* 12px */
+  --sp-4:  32rpx;   /* 16px */
+  --sp-5:  40rpx;   /* 20px */
+  --sp-6:  48rpx;   /* 24px */
+  --sp-8:  64rpx;   /* 32px */
+  --sp-10: 80rpx;   /* 40px */
+  --sp-12: 96rpx;   /* 48px */
+
+  /* 页面统一外边距 */
+  --gutter: var(--sp-3);
+
+  /* ============================================================
+     5. 形状 —— 圆角标度（MD3 corner scale）
+     ============================================================ */
+  --r-none: 0rpx;
+  --r-xs:   8rpx;
+  --r-sm:   12rpx;
+  --r-md:   16rpx;
+  --r-lg:   24rpx;
+  --r-xl:   32rpx;
+  --r-2xl:  48rpx;
+  --r-full: 999rpx;
+
+  /* ============================================================
+     6. 控件高度标度
+     ============================================================ */
+  --h-sm: 64rpx;    /* 32px 紧凑输入 */
+  --h-md: 84rpx;    /* 42px 标准输入 */
+  --h-lg: 96rpx;    /* 48px 主按钮（MUI default） */
+
+  /* ============================================================
+     7. 高度 —— Elevation（MD3 level 0-5）
+     ============================================================ */
+  --e0: none;
+  --e1: 0 2rpx 4rpx rgba(11, 27, 51, .06), 0 2rpx 10rpx rgba(11, 27, 51, .05);
+  --e2: 0 4rpx 8rpx rgba(11, 27, 51, .08), 0 6rpx 16rpx rgba(11, 27, 51, .06);
+  --e3: 0 8rpx 16rpx rgba(11, 27, 51, .10), 0 12rpx 28rpx rgba(11, 27, 51, .08);
+  --e4: 0 12rpx 24rpx rgba(11, 27, 51, .12), 0 18rpx 40rpx rgba(11, 27, 51, .10);
+  --e5: 0 24rpx 56rpx rgba(11, 27, 51, .18);
+
+  /* 兼容旧名 */
+  --shadow-sm: var(--e1);
+  --shadow-md: var(--e3);
+
+  /* ============================================================
+     8. 字体标度 —— MD3 type scale（小程序尺寸收敛版）
+     ============================================================ */
+  --fs-micro:      20rpx;   /* 10px 丝印微标签 */
+  --fs-label:      23rpx;   /* 12px 标签/辅助 */
+  --fs-caption:    25rpx;   /* 13px 说明文字 */
+  --fs-body:       28rpx;   /* 14px 正文 */
+  --fs-title-s:    30rpx;   /* 15px 次级标题 */
+  --fs-title-m:    34rpx;   /* 17px 卡片标题 */
+  --fs-headline:   40rpx;   /* 20px 页面读数 */
+  --fs-headline-l: 46rpx;   /* 23px 大标题 */
+  --fs-display:    52rpx;   /* 26px 强调读数 */
+
+  /* ============================================================
+     9. 动效 —— MD3 motion
+     ============================================================ */
+  --dur-short:  150ms;
+  --dur-medium: 250ms;
+  --dur-long:   400ms;
+  --ease-standard:   cubic-bezier(.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(.2, 0, 0, 1);
+  --ease-spring:     cubic-bezier(.34, 1.56, .64, 1);
+
+  /* ============================================================
+     10. 字族
+     ============================================================ */
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Source Han Sans CN",
+               "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --font-num: "DIN Alternate", "Bahnschrift", "SF Mono", Menlo, Consolas, monospace;
+
+  /* 品牌渐变 */
+  --grad-brand: linear-gradient(120deg, #1D4ED8 0%, #2563EB 52%, #06B6D4 100%);
+
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+view, text, input, textarea, button {
+  box-sizing: border-box;
+}
+
+/* ============================================================
+   11. State Layer —— MD3 状态层
+   小程序没有 :hover，靠 hover-class 加类；用 inset 大扩散阴影做
+   叠加层，不占布局、不与 ::before/::after 冲突、不影响背景渐变。
+   带 !important 是必须的：app.wxss 优先级低于页面 wxss。
+   ============================================================ */
+.st-hover   { box-shadow: inset 0 0 0 9999rpx rgba(15, 23, 42, .08) !important; }
+.st-focus   { box-shadow: inset 0 0 0 9999rpx rgba(29, 78, 216, .10) !important; }
+.st-pressed { box-shadow: inset 0 0 0 9999rpx rgba(15, 23, 42, .10) !important; }
+.st-dragged { box-shadow: inset 0 0 0 9999rpx rgba(15, 23, 42, .16) !important; }
+
+/* 深色 / 品牌色容器上叠加白色（MD3 要求用 on-* 色做状态层） */
+.st-hover-on-primary   { box-shadow: inset 0 0 0 9999rpx rgba(255, 255, 255, .08) !important; }
+.st-pressed-on-primary { box-shadow: inset 0 0 0 9999rpx rgba(255, 255, 255, .12) !important; }
+.st-dragged-on-primary { box-shadow: inset 0 0 0 9999rpx rgba(255, 255, 255, .16) !important; }
+
+/* 按压缩放（MUI Button 的 press 反馈） */
+.st-press-scale { transform: scale(.97); }
+
+/* 兼容旧 hover 类 */
+.hv { opacity: .6; }
+.hv-dim { opacity: .45; }
+.hv-bg { background-color: var(--n-150) !important; }
+.hv-bg-blue { background-color: var(--md-primary-container) !important; }
+.hv-bg-red { background-color: #FEE2E2 !important; }
+.hv-scale { transform: scale(.96); }
+
+/* ============================================================
+   12. 原子类
+   ============================================================ */
+
+/* 仪表面板丝印微标签 */
+.micro {
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: .14em;
+  color: var(--md-on-surface-variant);
+}
+
+/* 仪表读数：等宽 + 表格数字，避免跳动 */
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: .02em;
+}
+
+/* ============================================================
+   13. 组件原语 —— Card（对应 MUI Card / Paper）
+   ============================================================ */
+.m-card {
+  background: var(--md-surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e1);
+  overflow: hidden;
+}
+
+.m-card--outlined {
+  box-shadow: var(--e0);
+  border: 2rpx solid var(--md-outline-variant);
+}
+
+.m-card--filled {
+  box-shadow: var(--e0);
+  background: var(--md-surface-container-low);
+}
+
+/* ============================================================
+   14. 组件原语 —— Button（对应 MUI Button）
+   variant: filled / tonal / outlined / text
+   ============================================================ */
+.m-btn {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: var(--h-lg);
+  padding: 0 var(--sp-5) !important;
+  border: 2rpx solid transparent !important;
+  border-radius: var(--r-md);
+  font-size: var(--fs-title-s);
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1 !important;
+  transition: transform var(--dur-short) var(--ease-standard),
+              box-shadow var(--dur-short) var(--ease-standard);
+}
+
+.m-btn::after { border: none !important; }
+
+.m-btn--filled {
+  background: var(--grad-brand) !important;
+  color: var(--md-on-primary);
+  box-shadow: var(--e2) !important;
+}
+
+.m-btn--tonal {
+  background: var(--md-primary-container) !important;
+  color: var(--md-on-primary-container);
+  box-shadow: var(--e0) !important;
+}
+
+.m-btn--outlined {
+  background: transparent !important;
+  color: var(--md-primary);
+  border-color: var(--md-outline) !important;
+  box-shadow: var(--e0) !important;
+}
+
+.m-btn--text {
+  background: transparent !important;
+  color: var(--md-primary);
+  box-shadow: var(--e0) !important;
+  padding: 0 var(--sp-3) !important;
+}
+
+.m-btn--danger {
+  background: var(--md-error) !important;
+  color: var(--md-on-error);
+  box-shadow: var(--e2) !important;
+}
+
+.m-btn--sm { min-height: var(--h-sm); font-size: var(--fs-caption); padding: 0 var(--sp-3) !important; }
+.m-btn--lg { min-height: 112rpx; font-size: var(--fs-title-m); }
+.m-btn--block { width: 100% !important; }
+.m-btn--round { border-radius: var(--r-full); }
+
+.m-btn--disabled {
+  background: var(--md-surface-container-high) !important;
+  color: var(--n-400) !important;
+  box-shadow: var(--e0) !important;
+  border-color: transparent !important;
+}
+
+/* 图标按钮（对应 MUI IconButton：48px 触控目标） */
+.m-icon-btn {
+  position: relative;
+  width: 96rpx;
+  height: 96rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-full);
+  color: var(--md-on-surface-variant);
+  transition: background var(--dur-short) var(--ease-standard);
+}
+
+/* 浮动操作按钮（对应 MUI Fab） */
+.m-fab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  height: var(--h-lg);
+  padding: 0 var(--sp-5);
+  border-radius: var(--r-full);
+  background: var(--grad-brand);
+  color: var(--md-on-primary);
+  font-size: var(--fs-title-s);
+  font-weight: 700;
+  box-shadow: var(--e3);
+  transition: transform var(--dur-short) var(--ease-standard),
+              box-shadow var(--dur-short) var(--ease-standard);
+}
+
+/* ============================================================
+   15. 组件原语 —— Chip（对应 MUI Chip）
+   ============================================================ */
+.m-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 52rpx;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  border: 2rpx solid transparent;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.m-chip--filled {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+.m-chip--outlined {
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  border-color: var(--md-outline);
+}
+.m-chip--success { background: var(--md-success-container); color: var(--md-on-success-container); }
+.m-chip--error   { background: var(--md-error-container);   color: var(--md-on-error-container); }
+.m-chip--warning { background: var(--md-warning-container); color: var(--md-on-warning-container); }
+.m-chip--info    { background: var(--md-info-container);    color: var(--md-on-info-container); }
+.m-chip--neutral { background: var(--md-surface-container); color: var(--md-on-surface-variant); }
+
+/* ============================================================
+   16. 组件原语 —— TextField（对应 MUI TextField outlined）
+   ============================================================ */
+.m-field { margin-bottom: var(--sp-5); }
+
+.m-field__label {
+  display: block;
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: .16em;
+  color: var(--md-on-surface-variant);
+  margin-bottom: var(--sp-2);
+}
+
+.m-field__input {
+  height: var(--h-md);
+  border: 2rpx solid var(--md-outline-variant);
+  border-radius: var(--r-md);
+  padding: 0 var(--sp-4);
+  font-size: var(--fs-body);
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+  transition: border-color var(--dur-short) var(--ease-standard),
+              background var(--dur-short) var(--ease-standard);
+}
+
+/* 聚焦：MD3 outlined 聚焦为 2dp 主色描边，不用 halo */
+.m-field__input--focused {
+  border-color: var(--md-primary);
+  background: var(--md-surface);
+}
+
+.m-field__input--error {
+  border-color: var(--md-error);
+  background: var(--md-error-container);
+}
+
+.m-field__helper {
+  display: block;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-label);
+  color: var(--md-on-surface-variant);
+}
+
+.m-field__helper--error { color: var(--md-error); }
+
+/* 占位符：小程序 placeholder 用 placeholder-class，无法继承 */
+.input-placeholder,
+.m-field__placeholder { color: var(--n-350); }
+
+/* ============================================================
+   17. 组件原语 —— Divider（对应 MUI Divider）
+   ============================================================ */
+.m-divider {
+  height: 2rpx;
+  background: var(--md-outline-variant);
+}
+.m-divider--inset { margin-left: var(--sp-4); margin-right: var(--sp-4); }
+.m-divider--vertical {
+  width: 2rpx;
+  height: auto;
+  align-self: stretch;
+}
+
+/* ============================================================
+   18. 组件原语 —— Alert（对应 MUI Alert）
+   ============================================================ */
+.m-alert {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+}
+
+.m-alert--success { background: var(--md-success-container); color: var(--md-on-success-container); }
+.m-alert--error   { background: var(--md-error-container);   color: var(--md-on-error-container); }
+.m-alert--warning { background: var(--md-warning-container); color: var(--md-on-warning-container); }
+.m-alert--info    { background: var(--md-info-container);    color: var(--md-on-info-container); }
+
+/* ============================================================
+   19. 组件原语 —— Tabs（对应 MUI Tabs，MD3 active indicator）
+   ============================================================ */
+.m-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--h-sm);
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-full);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--md-on-surface-variant);
+  background: var(--md-surface-container);
+  transition: all var(--dur-short) var(--ease-standard);
+}
+
+.m-tab--active {
+  color: var(--md-on-primary);
+  background: var(--md-primary);
+  box-shadow: var(--e2);
+}
+
+/* ============================================================
+   20. 组件原语 —— Badge（对应 MUI Badge）
+   ============================================================ */
+.m-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40rpx;
+  height: 36rpx;
+  padding: 0 10rpx;
+  border-radius: var(--r-full);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-family: var(--font-num);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+}
+
+/* ============================================================
+   21. 组件原语 —— List（对应 MUI List / ListItem）
+   ============================================================ */
+.m-list {
+  background: var(--md-surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e1);
+  overflow: hidden;
+}
+
+.m-list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-height: 104rpx;
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 2rpx solid var(--md-outline-variant);
+}
+
+.m-list-item:last-child { border-bottom: none; }
+
+.m-list-item__label {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-body);
+  color: var(--md-on-surface);
+}
+
+.m-list-item__value {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--md-on-surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 尾部箭头：纯 CSS 绘制，不引入图片 */
+.m-chevron {
+  width: 16rpx;
+  height: 16rpx;
+  border-top: 4rpx solid var(--n-300);
+  border-right: 4rpx solid var(--n-300);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   22. 反馈组件 —— Skeleton（对应 MUI Skeleton）
+   替代"加载中..."转圈，避免布局跳动
+   ============================================================ */
+.m-skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--md-surface-container);
+}
+
+.m-skeleton::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, .65) 50%,
+    rgba(255, 255, 255, 0) 100%);
+  animation: m-shimmer 1.4s var(--ease-standard) infinite;
+}
+
+@keyframes m-shimmer {
+  to { transform: translateX(100%); }
+}
+
+.m-skeleton--text { height: var(--fs-body); margin-bottom: var(--sp-2); }
+.m-skeleton--title { height: var(--fs-title-m); width: 60%; margin-bottom: var(--sp-3); }
+.m-skeleton--line { height: var(--fs-body); width: 100%; margin-bottom: var(--sp-2); }
+.m-skeleton--line:last-child { width: 76%; }
+.m-skeleton--block { height: 200rpx; }
+.m-skeleton--circle { border-radius: var(--r-full); width: 88rpx; height: 88rpx; }
+
+/* ============================================================
+   23. 反馈组件 —— Progress（对应 MUI LinearProgress / CircularProgress）
+   ============================================================ */
+.m-progress {
+  position: relative;
+  height: 8rpx;
+  border-radius: var(--r-full);
+  background: var(--md-primary-container);
+  overflow: hidden;
+}
+
+.m-progress__bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--r-full);
+  background: var(--md-primary);
+  transition: width var(--dur-medium) var(--ease-standard);
+}
+
+/* 不确定进度 */
+.m-progress--indeterminate::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 34%;
+  border-radius: var(--r-full);
+  background: var(--md-primary);
+  animation: m-indeterminate 1.2s var(--ease-standard) infinite;
+}
+
+@keyframes m-indeterminate {
+  0%   { left: -34%; }
+  100% { left: 100%; }
+}
+
+/* 圆形进度 */
+.m-spinner {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: var(--r-full);
+  border: 6rpx solid var(--md-primary-container);
+  border-top-color: var(--md-primary);
+  animation: m-spin .8s linear infinite;
+}
+
+@keyframes m-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================================
+   24. 反馈组件 —— Snackbar（对应 MUI Snackbar）
+   ============================================================ */
+.m-snackbar {
+  position: fixed;
+  left: var(--sp-4);
+  right: var(--sp-4);
+  bottom: calc(var(--sp-4) + env(safe-area-inset-bottom));
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--md-inverse-surface);
+  color: var(--md-inverse-on-surface);
+  font-size: var(--fs-caption);
+  box-shadow: var(--e3);
+  animation: m-snackbar-in var(--dur-medium) var(--ease-emphasized);
+}
+
+@keyframes m-snackbar-in {
+  from { transform: translateY(24rpx); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+/* ============================================================
+   25. 反馈组件 —— Dialog（对应 MUI Dialog，底部抽屉式）
+   ============================================================ */
+.m-dialog-mask {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--md-scrim);
+  display: flex;
+  align-items: flex-end;
+  z-index: 100;
+}
+
+.m-dialog {
+  width: 100%;
+  background: var(--md-surface);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: var(--e5);
+  animation: m-slide-up var(--dur-medium) var(--ease-emphasized);
+}
+
+/* 拖拽把手 */
+.m-dialog::before {
+  content: "";
+  display: block;
+  width: 80rpx;
+  height: 8rpx;
+  margin: var(--sp-3) auto 0;
+  border-radius: var(--r-xs);
+  background: var(--n-200);
+}
+
+@keyframes m-slide-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+.m-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 2rpx solid var(--md-outline-variant);
+}
+
+.m-dialog__title {
+  font-size: var(--fs-title-m);
+  font-weight: 700;
+  color: var(--md-on-surface);
+}
+
+.m-dialog__body {
+  padding: var(--sp-4) var(--sp-5);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.m-dialog__footer {
+  display: flex;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-5) var(--sp-5);
+}
+
+/* ============================================================
+   26. 空态 / 加载态（兼容旧名，样式升级）
+   ============================================================ */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-12) 0;
+  color: var(--n-400);
+  font-size: var(--fs-body);
+}
+
+.empty-state::before {
+  content: "";
+  display: block;
+  width: 96rpx;
+  height: 96rpx;
+  margin-bottom: var(--sp-3);
+  border-radius: var(--r-full);
+  border: 4rpx solid var(--md-outline-variant);
+  border-top-color: var(--primary-lt);
+  opacity: .55;
+}
+
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-10) 0;
+  color: var(--md-on-surface-variant);
+  font-size: var(--fs-caption);
+}
+
+.loading-state::before {
+  content: "";
+  display: block;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: var(--r-full);
+  border: 4rpx solid var(--md-primary-container);
+  border-top-color: var(--md-primary);
+  animation: m-spin .7s linear infinite;
+}

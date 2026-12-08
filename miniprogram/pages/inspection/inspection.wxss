@@ -1,0 +1,579 @@
+/* ============================================================
+   巡检页 —— 值班操作台
+   固定头部为控制台条；记录卡左侧状态色轨，一眼看出完成情况
+   ============================================================ */
+
+/* 禁止整页横向拖动。
+   注意：这里必须用 overflow-x: clip，不能用 hidden。
+   hidden 会让元素变成滚动容器，.sticky-header 的 position:sticky
+   就会改为相对它吸附 —— 而这个元素自身不滚动，吸顶会失效。
+   clip 只裁剪、不创建滚动容器，sticky 仍相对页面滚动容器工作。
+   旧版 WebView 不识别 clip 时整条声明被忽略，不会有任何副作用。 */
+page {
+  overflow-x: hidden;
+}
+
+.inspection-page {
+  min-height: 100vh;
+  padding-bottom: 48rpx;
+  overflow-x: clip;
+}
+
+/* ===== 固定头部：日期 + 卫星 + 分类 ===== */
+.sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: #fff;
+  border-bottom: 2rpx solid var(--line);
+  box-shadow: 0 8rpx 20rpx rgba(11, 27, 51, .06);
+}
+
+/* ===== 日期栏（控制台条） ===== */
+.date-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 22rpx 28rpx 18rpx;
+  background: #fff;
+}
+
+.date-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  min-width: 0;
+}
+
+.date-kicker {
+  font-size: 19rpx;
+  font-weight: 700;
+  letter-spacing: .18em;
+  color: var(--cyan);
+}
+
+.date-display {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+  padding: 4rpx 12rpx 4rpx 0;
+}
+
+.date-text {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.date-weekday {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.date-controls {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+
+.date-arrow {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+  background: #F4F6FA;
+  border: 2rpx solid var(--line);
+  transition: all .18s ease;
+}
+
+.date-arrow:active {
+  background: #DBEAFE;
+  transform: scale(.94);
+}
+
+.arrow-icon {
+  font-size: 40rpx;
+  color: var(--primary);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.today-btn {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--primary);
+  padding: 12rpx 24rpx;
+  border-radius: 14rpx;
+  background: #EFF6FF;
+  border: 2rpx solid #DBEAFE;
+  transition: all .18s ease;
+}
+
+/* ===== 卫星通道 =====
+   横向 scroll-view 不能设 display:flex。微信官方推荐写法是容器 white-space:nowrap
+   + 子元素 inline-flex：设成 flex 后，部分真机（尤其安卓）的内部滚动容器尺寸计算
+   会异常，超宽内容不再被裁剪滚动，而是撑破到页面层级，表现为整页可左右拖动。 */
+.sat-tabs {
+  white-space: nowrap;
+  padding: 8rpx 24rpx 16rpx;
+  background: #fff;
+  /* 显式声明滚动方向并限制宽度，确保超宽内容在本容器内滚动而不是撑破页面 */
+  max-width: 100vw;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.sat-tab {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  justify-content: center;
+  padding: 12rpx 32rpx;
+  margin-right: 14rpx;
+  border-radius: 14rpx;
+  font-family: var(--font-num);
+  font-size: 27rpx;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--muted);
+  background: #F4F6FA;
+  border: 2rpx solid var(--line);
+  transition: all .2s ease;
+}
+
+.sat-tab--active {
+  color: #fff;
+  background: var(--grad-brand);
+  border-color: transparent;
+  box-shadow: 0 6rpx 16rpx rgba(29, 78, 216, .26);
+}
+
+.sat-badge {
+  margin-left: 10rpx;
+  border-radius: 999rpx;
+}
+
+.sat-badge--alert {
+  min-width: 30rpx;
+  height: 30rpx;
+  padding: 0 8rpx;
+  line-height: 30rpx;
+  text-align: center;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #fff;
+  background: var(--err);
+}
+
+.sat-badge--done {
+  width: 14rpx;
+  height: 14rpx;
+  background: var(--ok);
+}
+
+.sat-tab--active .sat-badge--done {
+  background: #86EFAC;
+}
+
+/* ===== 巡检进度概览 ===== */
+.progress-panel {
+  margin: 20rpx 24rpx 0;
+  padding: 20rpx 22rpx;
+  background: #fff;
+  border: 2rpx solid var(--line);
+  border-radius: 20rpx;
+  box-shadow: var(--shadow-sm);
+}
+
+.progress-slots {
+  display: flex;
+  gap: 14rpx;
+}
+
+.progress-slot {
+  flex: 1;
+  min-width: 0;
+  padding: 14rpx 14rpx 16rpx;
+  border-radius: 14rpx;
+  background: #F8FAFC;
+  border: 2rpx solid #E6EDF7;
+}
+
+.progress-slot--done {
+  background: #F0FDF4;
+  border-color: #BBF7D0;
+}
+
+.progress-slot--alert {
+  background: #FEF2F2;
+  border-color: #FECACA;
+}
+
+.progress-slot-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10rpx;
+}
+
+.progress-slot-label {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #475569;
+}
+
+.progress-slot-ratio {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.progress-track {
+  height: 10rpx;
+  border-radius: 999rpx;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: var(--grad-brand);
+  transition: width .25s ease;
+}
+
+.progress-slot--done .progress-fill {
+  background: var(--ok);
+}
+
+.progress-slot--alert .progress-fill {
+  background: var(--err);
+}
+
+.status-filter-row {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.status-pill {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 12rpx 8rpx;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #475569;
+  background: #F4F6FA;
+  border: 2rpx solid var(--line);
+}
+
+.status-pill-count {
+  font-size: 21rpx;
+  font-weight: 700;
+  padding: 0 10rpx;
+  border-radius: 999rpx;
+  background: #E2E8F0;
+  color: #475569;
+}
+
+.status-pill--active {
+  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.status-pill--active .status-pill-count {
+  background: rgba(255, 255, 255, .24);
+  color: #fff;
+}
+
+.status-pill--todo {
+  color: #B45309;
+  background: #FFFBEB;
+  border-color: #FDE68A;
+}
+
+.status-pill--todo .status-pill-count {
+  background: #FEF3C7;
+  color: #B45309;
+}
+
+.status-pill--todo.status-pill--active {
+  color: #fff;
+  background: #D97706;
+  border-color: #D97706;
+}
+
+.status-pill--alert {
+  color: var(--err);
+  background: #FEF2F2;
+  border-color: #FECACA;
+}
+
+.status-pill--alert .status-pill-count {
+  background: #FEE2E2;
+  color: var(--err);
+}
+
+.status-pill--alert.status-pill--active {
+  color: #fff;
+  background: var(--err);
+  border-color: var(--err);
+}
+
+/* ===== 分类导航 ===== */
+.cat-nav {
+  white-space: nowrap;
+  padding: 4rpx 24rpx 18rpx;
+  background: #fff;
+  border-top: 2rpx solid #F1F5F9;
+  max-width: 100vw;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.cat-item {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  gap: 10rpx;
+  padding: 10rpx 22rpx;
+  margin-right: 12rpx;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  color: #475569;
+  background: #F4F6FA;
+  border: 2rpx solid var(--line);
+  transition: all .2s ease;
+}
+
+.cat-item--active {
+  color: #fff;
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+}
+
+.cat-label {
+  font-weight: 600;
+}
+
+.cat-count {
+  font-size: 22rpx;
+  font-weight: 700;
+  min-width: 32rpx;
+  text-align: center;
+  padding: 0 10rpx;
+  border-radius: 999rpx;
+  background: #E2E8F0;
+  color: #64748B;
+}
+
+.cat-item--active .cat-count {
+  background: rgba(255, 255, 255, .22);
+  color: #fff;
+}
+
+/* ===== 记录卡片 ===== */
+.record-list {
+  padding: 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.record-card {
+  display: flex;
+  background: #fff;
+  border: 2rpx solid var(--line);
+  border-radius: 20rpx;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+/* 状态色轨 */
+.record-rail {
+  width: 8rpx;
+  flex-shrink: 0;
+  align-self: stretch;
+  background: #CBD5E1;
+}
+
+.record-rail--done {
+  background: var(--ok);
+}
+
+.record-rail--alert {
+  background: var(--err);
+}
+
+.record-body {
+  flex: 1;
+  min-width: 0;
+  padding: 22rpx 24rpx;
+}
+
+.record-header {
+  margin-bottom: 18rpx;
+  padding-bottom: 14rpx;
+  border-bottom: 2rpx solid #F1F5F9;
+}
+
+.record-category {
+  display: inline-block;
+  font-size: 20rpx;
+  font-weight: 700;
+  letter-spacing: .1em;
+  color: var(--primary);
+  background: #EFF6FF;
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+  margin-bottom: 10rpx;
+}
+
+.record-name {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+/* ===== 时段 ===== */
+.time-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.time-slot {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.slot-head {
+  width: 158rpx;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+}
+
+.time-label {
+  font-family: var(--font-num);
+  font-size: 23rpx;
+  letter-spacing: .05em;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.inspector-text {
+  font-size: 20rpx;
+  color: #94A3B8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-btns {
+  flex: 1;
+  display: flex;
+  gap: 12rpx;
+  min-width: 0;
+}
+
+.status-btn {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 0;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  border: 2rpx solid var(--line);
+  background: #F4F6FA;
+  color: #94A3B8;
+  transition: all .18s ease;
+}
+
+.status-btn.is-selected::before {
+  content: "✓";
+  margin-right: 6rpx;
+  font-weight: 700;
+}
+
+.status-btn--normal.is-selected {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+  box-shadow: 0 4rpx 12rpx rgba(22, 163, 74, .24);
+}
+
+.status-btn--abnormal.is-selected {
+  background: var(--err);
+  border-color: var(--err);
+  color: #fff;
+  box-shadow: 0 4rpx 12rpx rgba(220, 38, 38, .24);
+}
+
+.status-btn--ab.is-selected {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #fff;
+  box-shadow: 0 4rpx 12rpx rgba(245, 158, 11, .24);
+}
+
+.text-input {
+  flex: 1;
+  /* input 默认 min-width:auto，在 flex 行容器里不会收缩到 0，会顶宽父级 */
+  min-width: 0;
+  height: 68rpx;
+  border: 2rpx solid var(--line);
+  border-radius: 12rpx;
+  padding: 0 20rpx;
+  font-family: var(--font-num);
+  font-size: 26rpx;
+  background: #F8FAFC;
+}
+
+.input-placeholder {
+  color: #B9C4D4;
+}
+
+/* ===== 备注 ===== */
+.remarks-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 2rpx dashed var(--line);
+}
+
+.remarks-label {
+  font-size: 24rpx;
+  font-weight: 700;
+  letter-spacing: .1em;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.remarks-input {
+  flex: 1;
+  min-width: 0;
+  height: 64rpx;
+  border: 2rpx solid var(--line);
+  border-radius: 12rpx;
+  padding: 0 20rpx;
+  font-size: 26rpx;
+  background: #F8FAFC;
+}

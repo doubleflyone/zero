@@ -1,0 +1,58 @@
+<view class="blog-page">
+  <!-- 发布按钮 -->
+  <view wx:if="{{currentUser}}" class="publish-btn-row">
+    <view class="publish-btn" bindtap="goPublish">
+      <text class="publish-icon"></text>
+      <text>发布公告</text>
+    </view>
+  </view>
+
+  <!-- 公告列表 -->
+  <view wx:if="{{!loading && posts.length}}" class="post-list">
+    <view
+      wx:for="{{posts}}"
+      wx:key="id"
+      class="post-card"
+    >
+      <view class="post-card-inner" bindtap="openPost" data-id="{{item.id}}">
+        <image
+          wx:if="{{item.coverImageUrl}}"
+          class="post-cover"
+          src="{{item.coverImageUrl}}"
+          mode="aspectFill"
+        />
+        <view class="post-body">
+          <text class="post-title">{{item.title}}</text>
+          <text wx:if="{{item.summary}}" class="post-summary">{{item.summary}}</text>
+          <view class="post-meta">
+            <text class="post-author">{{item.author}}</text>
+            <text class="post-date">{{item.publishedAtText}}</text>
+          </view>
+        </view>
+      </view>
+      <!-- 编辑/删除入口 -->
+      <view wx:if="{{item.canEdit}}" class="post-actions">
+        <view class="post-action post-action--edit" catchtap="goEdit" data-id="{{item.id}}">
+          <text>编辑</text>
+        </view>
+        <view class="post-action post-action--delete" catchtap="deletePost" data-id="{{item.id}}">
+          <text>删除</text>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{loadingMore}}" class="list-footer">
+      <text>加载更多中...</text>
+    </view>
+    <view wx:elif="{{!hasMore}}" class="list-footer">
+      <text>已显示全部公告</text>
+    </view>
+  </view>
+
+  <view wx:if="{{!loading && !posts.length}}" class="empty-state">
+    <text>暂无公告</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-state">
+    <text>加载中...</text>
+  </view>
+</view>

@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: inspection-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/inspection_db?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    # 本地开发沿用原项目默认值；部署环境必须通过 DB_PASSWORD 覆盖。
+    password: ${DB_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+server:
+  error:
+    include-message: ${ERROR_INCLUDE_MESSAGE:never}
+    include-stacktrace: ${ERROR_INCLUDE_STACKTRACE:never}
+    include-exception: false
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+
+security:
+  jwt:
+    # 未配置时由后端生成仅本次进程有效的随机密钥；部署环境应显式设置。
+    secret: ${JWT_SECRET:}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+app:
+  upload-dir: ${UPLOAD_DIR:./data/uploads}
+  admin:
+    initial-password: ${ADMIN_INITIAL_PASSWORD:admin123}
+  # 巡检记录保留天数；超过后自动归档到 archived_daily_records 表。
+  # 设为 0 可禁用自动归档。默认 365 天。
+  record-retention-days: ${RECORD_RETENTION_DAYS:365}
+  # 孤儿图片清理宽限期（小时）：超过该时间且未被任何公告引用的上传图片会被定期清理。
+  # 设为负数可禁用自动清理。默认 24 小时，避免误删编辑中的草稿图片。
+  orphan-image-grace-hours: ${ORPHAN_IMAGE_GRACE_HOURS:24}

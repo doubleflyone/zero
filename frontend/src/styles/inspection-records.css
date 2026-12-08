@@ -1,0 +1,5 @@
+.inspector-text { font-size: 11px; color: #909399; margin-top: 4px; }
+.status-normal .el-select__wrapper, .status-normal .el-input__wrapper { background-color: #f0f9eb !important; box-shadow: 0 0 0 1px #67c23a inset !important; }
+.status-normal .el-select__placeholder, .status-normal .el-input__inner { color: #67c23a !important; font-weight: bold !important; }
+.status-abnormal .el-select__wrapper, .status-abnormal .el-input__wrapper { background-color: #fef0f0 !important; box-shadow: 0 0 0 1px #f56c6c inset !important; }
+.status-abnormal .el-select__placeholder, .status-abnormal .el-input__inner { color: #f56c6c !important; font-weight: bold !important; }
